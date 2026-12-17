@@ -1,0 +1,102 @@
+@model AppointmentDto
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id}";
+    var isVet = User.IsInRole(UserRoles.Veteriner);
+    var isAdmin = User.IsInRole(UserRoles.Admin);
+    var isMember = User.IsInRole(UserRoles.Uye);
+    var isFutureDate = Model.AppointmentDate.Date > DateTime.Today;
+    var hasStarted = (Model.AppointmentDate.Date + Model.StartTime) <= DateTime.Now;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>Randevu #@Model.Id</h1>
+        <p class="text-muted-vet mb-0">@Model.ClinicName · @Model.AppointmentDate.ToString("dd.MM.yyyy")</p>
+    </div>
+    <partial name="_AppointmentStatusBadge" model="Model.Status" />
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="vet-surface p-4 mb-4">
+            <h3 class="mb-3">Randevu Bilgileri</h3>
+            <div class="row g-3 small">
+                <div class="col-sm-6"><span class="helper-text d-block">Tarih ve Saat</span><strong>@Model.AppointmentDate.ToString("dd.MM.yyyy") · @Model.StartTime.ToString(@"hh\:mm") - @Model.EndTime.ToString(@"hh\:mm")</strong></div>
+                <div class="col-sm-6"><span class="helper-text d-block">Süre ve Ücret</span><strong>@Model.DurationMinutes dk · @Model.Price.ToString("N2") TL</strong></div>
+                <div class="col-sm-6"><span class="helper-text d-block">Evcil Hayvan</span><a class="fw-semibold text-decoration-none" style="color: var(--vet-forest);" asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">@Model.PetName (@Model.PetSpecies)</a></div>
+                <div class="col-sm-6"><span class="helper-text d-block">Hayvan Sahibi</span><strong>@Model.OwnerName</strong></div>
+                <div class="col-sm-6"><span class="helper-text d-block">Hizmet</span><strong>@Model.ServiceName</strong></div>
+                <div class="col-sm-6"><span class="helper-text d-block">Veteriner Hekim</span><strong>@Model.VeterinarianName</strong></div>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="col-12"><span class="helper-text d-block">Üye Notu</span><div>@Model.Notes</div></div>
+                }
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+                @if ((isAdmin || isVet) && Model.Status == AppointmentStatus.Bekliyor)
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="newStatus" value="@AppointmentStatus.Onaylandi" />
+                        <input type="hidden" name="returnUrl" value="/Appointments/Details/@Model.Id" />
+                        <button type="submit" class="btn btn-primary">Randevuyu Onayla</button>
+                    </form>
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="newStatus" value="@AppointmentStatus.Reddedildi" />
+                        <input type="hidden" name="returnUrl" value="/Appointments/Details/@Model.Id" />
+                        <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                    </form>
+                }
+                @if ((isAdmin || isVet) && Model.Status == AppointmentStatus.Onaylandi && !isFutureDate)
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="newStatus" value="@AppointmentStatus.Tamamlandi" />
+                        <input type="hidden" name="returnUrl" value="/Appointments/Details/@Model.Id" />
+                        <button type="submit" class="btn btn-primary">Tamamlandı İşaretle</button>
+                    </form>
+                }
+                @if ((Model.Status is AppointmentStatus.Bekliyor or AppointmentStatus.Onaylandi) && (!isMember || !hasStarted))
+                {
+                    <form asp-action="UpdateStatus" method="post" onsubmit="return confirm('Randevuyu iptal etmek istiyor musunuz?');">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="newStatus" value="@AppointmentStatus.IptalEdildi" />
+                        <input type="hidden" name="returnUrl" value="/Appointments/Details/@Model.Id" />
+                        <button type="submit" class="btn btn-outline-secondary">Randevuyu İptal Et</button>
+                    </form>
+                }
+                @if (isVet && (Model.Status is AppointmentStatus.Onaylandi or AppointmentStatus.Tamamlandi))
+                {
+                    <a class="btn btn-outline-primary" asp-controller="Examinations" asp-action="Save" asp-route-appointmentId="@Model.Id">
+                        @(Model.ExaminationNote is null ? "Muayene Notu Gir" : "Muayene Notunu Düzenle")
+                    </a>
+                }
+                @if (isAdmin && Model.ExaminationNote is null)
+                {
+                    <form asp-action="Delete" method="post" onsubmit="return confirm('Bu randevu kaydını kalıcı olarak silmek istiyor musunuz?');">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-outline-danger">Kaydı Sil</button>
+                    </form>
+                }
+                <a class="btn btn-outline-secondary" asp-action="Index">Listeye Dön</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vet-surface p-4">
+            <h3 class="mb-3">Muayene Kaydı</h3>
+            @if (Model.ExaminationNote is null)
+            {
+                <p class="text-muted-vet mb-0">Bu randevu için henüz muayene notu girilmemiş.</p>
+            }
+            else
+            {
+                <div class="helper-text mb-2">@Model.ExaminationNote.VeterinarianName · @Model.ExaminationNote.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                <div class="fw-semibold mb-2" style="color: var(--vet-forest);">@Model.ExaminationNote.Diagnosis</div>
+                <p class="mb-0 small" style="white-space: pre-line;">@Model.ExaminationNote.TreatmentNotes</p>
+            }
+        </div>
+    </div>
+</div>

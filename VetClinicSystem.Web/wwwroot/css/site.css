@@ -1,0 +1,849 @@
+:root {
+    --vet-forest: #1B3B32;
+    --vet-forest-dark: #132A24;
+    --vet-forest-hover: #142E27;
+    --vet-emerald: #1F6E54;
+    --vet-sage: #6E8F7D;
+    --vet-mint: #E5EFE9;
+    --vet-mint-soft: #F1F6F3;
+    --vet-bg: #F3F5F2;
+    --vet-surface: #FFFFFF;
+    --vet-sand: #C97D42;
+    --vet-sand-soft: #FBF3EB;
+    --vet-text: #16211D;
+    --vet-muted: #55665F;
+    --vet-border: #D9E2DC;
+    --vet-border-subtle: #E8EEEA;
+    --vet-radius-sm: 8px;
+    --vet-radius-md: 12px;
+    --vet-radius-lg: 16px;
+    --vet-shadow-xs: 0 1px 2px rgba(19, 42, 36, 0.04), 0 6px 18px -10px rgba(19, 42, 36, 0.07);
+    --vet-shadow-md: 0 4px 12px -2px rgba(19, 42, 36, 0.08), 0 16px 32px -12px rgba(19, 42, 36, 0.10);
+    --vet-sidebar-w: 262px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--vet-text);
+    background-color: var(--vet-bg);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .page-title, .section-title, .display-heading {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+}
+
+h1, .page-title {
+    font-size: clamp(1.55rem, 2.1vw, 1.95rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--vet-forest-dark);
+    margin: 0;
+}
+
+h2, .section-title {
+    font-size: 1.22rem;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    color: var(--vet-forest-dark);
+}
+
+h3, h4, .panel-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--vet-text);
+}
+
+.tabular-nums, .kpi-value, .vet-table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.text-muted-vet {
+    color: var(--vet-muted) !important;
+    font-size: 0.885rem;
+}
+
+.helper-text {
+    font-size: 0.8rem;
+    color: var(--vet-muted);
+}
+
+:focus-visible {
+    outline: 2px solid var(--vet-emerald);
+    outline-offset: 2px;
+}
+
+/* Buton Hiyerarşisi ve Mikro Etkileşimler */
+.btn {
+    border-radius: var(--vet-radius-sm);
+    font-weight: 600;
+    font-size: 0.865rem;
+    padding: 0.52rem 1.05rem;
+    letter-spacing: -0.005em;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.btn-primary {
+    background-color: var(--vet-forest);
+    border-color: var(--vet-forest);
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(19, 42, 36, 0.14);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--vet-forest-hover);
+    border-color: var(--vet-forest-hover);
+    box-shadow: 0 4px 10px rgba(19, 42, 36, 0.18);
+}
+
+.btn-outline-primary {
+    color: var(--vet-forest);
+    border-color: #B6C9BE;
+    background-color: #FFFFFF;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--vet-mint);
+    border-color: var(--vet-forest);
+    color: var(--vet-forest);
+}
+
+.btn-sand {
+    background-color: var(--vet-sand);
+    border-color: var(--vet-sand);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.btn-sand:hover {
+    background-color: #B36B33;
+    border-color: #B36B33;
+    color: #FFFFFF;
+}
+
+.form-control, .form-select {
+    border-radius: var(--vet-radius-sm);
+    border: 1px solid var(--vet-border);
+    font-size: 0.9rem;
+    padding: 0.54rem 0.8rem;
+    color: var(--vet-text);
+    background-color: #FFFFFF;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--vet-emerald);
+    box-shadow: 0 0 0 3px rgba(31, 110, 84, 0.14);
+}
+
+.form-label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #26352F;
+    margin-bottom: 0.35rem;
+}
+
+.form-check-input:checked {
+    background-color: var(--vet-emerald);
+    border-color: var(--vet-emerald);
+}
+
+.form-check-input:focus {
+    border-color: var(--vet-sage);
+    box-shadow: 0 0 0 3px rgba(31, 110, 84, 0.18);
+}
+
+/* Yüzeyler ve Kart Katmanları */
+.vet-surface {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius-lg);
+    box-shadow: var(--vet-shadow-xs);
+}
+
+.vet-surface-interactive {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.vet-surface-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--vet-shadow-md);
+    border-color: #BFD1C6;
+}
+
+.vet-surface-mint {
+    background: linear-gradient(145deg, #EAF3EE 0%, #E1EDE6 100%);
+    border: 1px solid #C9DDD1;
+    border-radius: var(--vet-radius-lg);
+}
+
+/* Durum Rozetleri */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.26rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.85;
+}
+
+.status-approved, .status-done-vax {
+    background-color: #E3F5EC;
+    color: #145A3A;
+    border: 1px solid #B9E3CD;
+}
+
+.status-pending, .status-upcoming-vax {
+    background-color: #FEF3DC;
+    color: #855200;
+    border: 1px solid #F5DA9E;
+}
+
+.status-rejected, .status-overdue-vax {
+    background-color: #FDEAEA;
+    color: #962222;
+    border: 1px solid #F4C0C0;
+}
+
+.status-completed {
+    background-color: #E6F0F8;
+    color: #1E496B;
+    border: 1px solid #C2DAEE;
+}
+
+.status-cancelled {
+    background-color: #EDF0F2;
+    color: #4B555E;
+    border: 1px solid #D5DCE1;
+}
+
+/* Kurumsal Uygulama Kabuğu (Koyu Çam Navigasyon + Ferah Çalışma Tuvali) */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: var(--vet-sidebar-w);
+    flex-shrink: 0;
+    background-color: var(--vet-forest-dark);
+    color: #E4ECE8;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    box-shadow: 2px 0 16px rgba(13, 30, 25, 0.08);
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.3rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.02em;
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2D8A6B 0%, #1F6E54 100%);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-nav {
+    padding: 1rem 0.85rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.sidebar-section-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8BA89B;
+    padding: 0.55rem 0.75rem 0.35rem;
+}
+
+.nav-link-vet {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 9px;
+    color: #D2DFD9;
+    text-decoration: none;
+    font-size: 0.885rem;
+    font-weight: 500;
+    margin-bottom: 3px;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.nav-link-vet svg {
+    width: 17px;
+    height: 17px;
+    color: #8EB2A2;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+}
+
+.nav-link-vet:hover {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #FFFFFF;
+}
+
+.nav-link-vet:hover svg {
+    color: #BBE0CE;
+}
+
+.nav-link-vet.active {
+    background-color: rgba(124, 196, 162, 0.16);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 #6FD1A3;
+}
+
+.nav-link-vet.active svg {
+    color: #7CE0B0;
+}
+
+/* Mobil çekmece (açık zemin) uyumluluğu */
+.offcanvas .sidebar-section-label {
+    color: var(--vet-muted);
+}
+.offcanvas .nav-link-vet {
+    color: var(--vet-text);
+}
+.offcanvas .nav-link-vet svg {
+    color: var(--vet-sage);
+}
+.offcanvas .nav-link-vet:hover,
+.offcanvas .nav-link-vet.active {
+    background-color: var(--vet-mint);
+    color: var(--vet-forest);
+    box-shadow: inset 3px 0 0 var(--vet-forest);
+}
+.offcanvas .nav-link-vet.active svg {
+    color: var(--vet-forest);
+}
+
+.sidebar-footer {
+    padding: 0.95rem 1.05rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(0, 0, 0, 0.14);
+    font-size: 0.82rem;
+}
+
+.sidebar-footer .helper-text {
+    color: #96B2A5;
+}
+
+.btn-sidebar {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #EAF2EE;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.78rem;
+    padding: 0.34rem 0.68rem;
+}
+
+.btn-sidebar:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #FFFFFF;
+}
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-topbar {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--vet-border);
+    padding: 0.82rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.app-content {
+    padding: 1.75rem;
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Kurumsal Tablo Tasarımı */
+.vet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.vet-table th {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+    color: #4E6058;
+    background-color: #F8FAF8;
+    border-bottom: 1px solid var(--vet-border);
+    padding: 0.8rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.vet-table td {
+    padding: 0.88rem 1rem;
+    border-bottom: 1px solid var(--vet-border-subtle);
+    vertical-align: middle;
+}
+
+.vet-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.vet-table tbody tr:hover {
+    background-color: #F8FBF9;
+}
+
+.row-unavailable {
+    opacity: 0.58;
+    background-color: #F9FAF9;
+}
+
+/* İkonlu Modern KPI Kartları */
+.kpi-card {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius-lg);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--vet-shadow-xs);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.85rem;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+a.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--vet-shadow-md);
+    border-color: #B8CCC0;
+    color: inherit;
+}
+
+.kpi-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--vet-forest-dark);
+    line-height: 1.15;
+    margin-top: 0.25rem;
+    letter-spacing: -0.02em;
+}
+
+.kpi-sub {
+    font-size: 0.76rem;
+    color: var(--vet-muted);
+    margin-top: 0.35rem;
+}
+
+.kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kpi-icon-emerald {
+    background-color: #E4F3EC;
+    color: #196449;
+}
+
+.kpi-icon-amber {
+    background-color: #FDF0DB;
+    color: #A65E18;
+}
+
+.kpi-icon-sky {
+    background-color: #E5EFF8;
+    color: #1E547D;
+}
+
+.kpi-icon-sage {
+    background-color: #EAF0EC;
+    color: #2F4F43;
+}
+
+/* Randevu Sihirbazı Adım Çubuğu */
+.wizard-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+}
+
+.wizard-step {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius-md);
+    padding: 0.68rem 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--vet-muted);
+    transition: all 0.16s ease;
+}
+
+.wizard-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--vet-mint);
+    color: var(--vet-forest);
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.wizard-step.active, .wizard-step.done {
+    border-color: #A9C5B5;
+    background-color: #F6FAF8;
+    color: var(--vet-forest-dark);
+}
+
+.wizard-step.done .wizard-step-num,
+.wizard-step.active .wizard-step-num {
+    background-color: var(--vet-forest);
+    color: #FFFFFF;
+}
+
+/* Tüm Gün Randevu Slot Matrisi (Müsait + Dolu + Öğle Arası + İzinli + Taşma) */
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
+    gap: 0.55rem;
+}
+
+.slot-btn {
+    border: 1px solid var(--vet-border);
+    background: var(--vet-surface);
+    border-radius: 10px;
+    padding: 0.55rem 0.6rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--vet-text);
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 0.14s ease;
+}
+
+.slot-btn .slot-time {
+    font-variant-numeric: tabular-nums;
+}
+
+.slot-btn .slot-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.slot-btn.slot-available:hover {
+    border-color: var(--vet-emerald);
+    background: var(--vet-mint-soft);
+    transform: translateY(-1px);
+}
+
+.slot-btn.slot-available .slot-tag {
+    color: var(--vet-emerald);
+}
+
+.slot-btn.selected {
+    background: var(--vet-forest) !important;
+    border-color: var(--vet-forest) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(27, 59, 50, 0.22);
+}
+
+.slot-btn.selected .slot-tag {
+    color: #B9EBD4 !important;
+}
+
+.slot-btn.slot-unavailable {
+    cursor: not-allowed;
+}
+
+.slot-btn.slot-unavailable .slot-time {
+    text-decoration: line-through;
+    opacity: 0.82;
+}
+
+.slot-btn.slot-booked {
+    background-color: #FDF3F3;
+    border-color: #F1D0D0;
+    color: #8C3333;
+}
+
+.slot-btn.slot-lunch {
+    background-color: #FEF7E8;
+    border-color: #F1DDB1;
+    color: #8A5B13;
+}
+
+.slot-btn.slot-blocked {
+    background-color: #F3F0F9;
+    border-color: #DCD3EC;
+    color: #573F7D;
+}
+
+.slot-btn.slot-overflow {
+    background-color: #F4F6F5;
+    border: 1px dashed #C7D2CC;
+    color: #607069;
+}
+
+.slot-btn.slot-past {
+    background-color: #F4F5F4;
+    border-color: #E2E6E3;
+    color: #8C9892;
+}
+
+.slot-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    color: var(--vet-muted);
+}
+
+.slot-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+
+/* Zaman Çizelgesi */
+.timeline-list {
+    position: relative;
+    padding-left: 1.4rem;
+    border-left: 2px solid var(--vet-border);
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.15rem;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-dot {
+    position: absolute;
+    left: -1.78rem;
+    top: 0.34rem;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--vet-emerald);
+    border: 2px solid var(--vet-surface);
+    box-shadow: 0 0 0 2px var(--vet-mint);
+}
+
+/* Hayvan Türü Avatarı */
+.pet-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+    background-color: var(--vet-mint);
+    color: var(--vet-forest);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid #CBE0D3;
+}
+
+.pet-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pet-avatar svg {
+    width: 52%;
+    height: 52%;
+}
+
+.pet-avatar-lg {
+    width: 72px;
+    height: 72px;
+}
+
+/* Ziyaretçi Vitrin & Giriş Panelleri */
+.public-navbar {
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--vet-border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, #152E27 0%, #1F473C 62%, #245547 100%);
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: clamp(1.85rem, 3.6vw, 3.1rem);
+    box-shadow: 0 18px 42px -18px rgba(19, 42, 36, 0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner h1 {
+    color: #FFFFFF;
+    font-size: clamp(1.95rem, 3.2vw, 2.75rem);
+    line-height: 1.15;
+}
+
+.hero-glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 1.35rem;
+}
+
+.vet-monogram {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--vet-forest) 0%, var(--vet-emerald) 100%);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.auth-split-card {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--vet-border);
+    box-shadow: var(--vet-shadow-md);
+    background: #FFFFFF;
+}
+
+.auth-aside {
+    background: linear-gradient(155deg, #142B24 0%, #1F4B3E 100%);
+    color: #EAF2EE;
+    padding: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Yükleniyor Skeleton */
+.skeleton-line {
+    height: 14px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #E8ECE9 25%, #F3F6F3 50%, #E8ECE9 75%);
+    background-size: 200% 100%;
+    animation: vet-skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes vet-skeleton {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-line { animation: none; }
+    * { transition: none !important; }
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        display: none;
+    }
+    .app-content {
+        padding: 1.1rem;
+    }
+    .app-topbar {
+        padding: 0.72rem 1.1rem;
+    }
+    .wizard-steps {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

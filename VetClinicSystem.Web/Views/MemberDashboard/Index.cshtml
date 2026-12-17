@@ -1,0 +1,128 @@
+@model MemberDashboardDto
+@{
+    ViewData["Title"] = "Ana Sayfam";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>Evcil Hayvan ve Randevu Özeti</h1>
+        <p class="text-muted-vet mb-0">Hayvanlarınızın sağlığı, yaklaşan aşıları ve sıradaki randevunuz</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create">Yeni Randevu Oluştur</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="vet-surface p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Evcil Hayvanlarım</h2>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Pets" asp-action="Create">Hayvan Ekle</a>
+            </div>
+            @if (!Model.Pets.Any())
+            {
+                <div class="p-4 text-center rounded-2" style="background-color: var(--vet-bg);">
+                    <p class="mb-2 fw-medium">Henüz kayıtlı evcil hayvanınız bulunmuyor.</p>
+                    <a class="btn btn-sm btn-primary" asp-controller="Pets" asp-action="Create">İlk Evcil Hayvanınızı Ekleyin</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var p in Model.Pets)
+                    {
+                        <div class="col-sm-6">
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@p.Id" class="text-decoration-none text-reset">
+                                <div class="p-3 rounded-2 border d-flex align-items-center gap-3 h-100" style="background-color: #FAFBF8;">
+                                    <partial name="_PetAvatarPartial" model="p" />
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-truncate" style="color: var(--vet-forest);">@p.Name</div>
+                                        <div class="helper-text text-truncate">@p.Species · @p.Breed</div>
+                                        <div class="helper-text">@p.WeightKg kg</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="vet-surface p-4">
+            <h2 class="mb-3">Son Muayene Özetleri</h2>
+            @if (!Model.RecentExaminations.Any())
+            {
+                <p class="text-muted-vet mb-0">Henüz tamamlanmış muayene kaydınız bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="timeline-list">
+                    @foreach (var e in Model.RecentExaminations)
+                    {
+                        <div class="timeline-item">
+                            <span class="timeline-dot"></span>
+                            <div class="helper-text">@e.AppointmentDate.ToString("dd.MM.yyyy") · @e.VeterinarianName</div>
+                            <div class="fw-semibold">@e.PetName — @e.Diagnosis</div>
+                            <div class="small text-muted-vet mt-1">@e.TreatmentNotes</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vet-surface-mint p-4 mb-4">
+            <h2 class="mb-2">Sıradaki Randevunuz</h2>
+            @if (Model.NextAppointment is null)
+            {
+                <p class="text-muted-vet mb-3">Yaklaşan bir randevunuz bulunmuyor.</p>
+                <a class="btn btn-primary btn-sm" asp-controller="Appointments" asp-action="Create">Hemen Randevu Alın</a>
+            }
+            else
+            {
+                <div class="fw-bold" style="color: var(--vet-forest); font-size: 1.05rem;">
+                    @Model.NextAppointment.PetName · @Model.NextAppointment.ServiceName
+                </div>
+                <div class="small mt-1 mb-2">
+                    @Model.NextAppointment.AppointmentDate.ToString("dd.MM.yyyy") · @Model.NextAppointment.StartTime.ToString(@"hh\:mm") · @Model.NextAppointment.VeterinarianName
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <partial name="_AppointmentStatusBadge" model="Model.NextAppointment.Status" />
+                    <a class="btn btn-sm btn-outline-primary bg-white" asp-controller="Appointments" asp-action="Details" asp-route-id="@Model.NextAppointment.Id">Detay</a>
+                </div>
+            }
+        </div>
+
+        <div class="vet-surface p-4">
+            <h2 class="mb-3">Aşı Hatırlatmaları</h2>
+            @if (!Model.UpcomingOrOverdueVaccinations.Any())
+            {
+                <p class="text-muted-vet mb-0">Yaklaşan veya gecikmiş aşı dozu bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var v in Model.UpcomingOrOverdueVaccinations)
+                    {
+                        var badgeCls = v.DueStatus == VaccinationDueStatus.Gecikti ? "status-overdue-vax" : "status-upcoming-vax";
+                        <div class="p-3 rounded-2 border d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="fw-semibold">@v.PetName — @v.VaccineName</div>
+                                <div class="helper-text">
+                                    Sonraki Doz: @v.NextDueDate?.ToString("dd.MM.yyyy")
+                                    @if (!string.IsNullOrWhiteSpace(v.DueRelativeText))
+                                    {
+                                        <span> · <strong>@v.DueRelativeText</strong></span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="status-badge @badgeCls">@v.DueStatusLabel</span>
+                                <a class="btn btn-sm btn-outline-primary py-1 px-2" asp-controller="Appointments" asp-action="Create" asp-route-petId="@v.PetId">Randevu</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

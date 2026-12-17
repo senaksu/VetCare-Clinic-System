@@ -1,0 +1,36 @@
+@model ExaminationNoteSaveDto
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var appt = ViewBag.Appointment as AppointmentDto;
+}
+<div class="mb-4">
+    <h1>Muayene Notu</h1>
+    <p class="text-muted-vet mb-0">Teşhis ve tedavi bilgilerini okunaklı ve eksiksiz biçimde kaydedin.</p>
+</div>
+@if (appt is not null)
+{
+    <div class="vet-surface-mint p-3 mb-4" style="max-width: 720px;">
+        <strong>@appt.PetName</strong> (@appt.OwnerName) · @appt.ServiceName · @appt.AppointmentDate.ToString("dd.MM.yyyy") @appt.StartTime.ToString(@"hh\:mm")
+    </div>
+}
+<div class="vet-surface p-4" style="max-width: 720px;">
+    <form asp-action="Save" method="post">
+        <input type="hidden" asp-for="AppointmentId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Diagnosis" class="form-label">Teşhis / Klinik Bulgu</label>
+            <input asp-for="Diagnosis" class="form-control" />
+            <span asp-validation-for="Diagnosis" class="text-danger small"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="TreatmentNotes" class="form-label">Tedavi ve Hekim Notları</label>
+            <textarea asp-for="TreatmentNotes" class="form-control" rows="6"></textarea>
+            <span asp-validation-for="TreatmentNotes" class="text-danger small"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Muayene Notunu Kaydet</button>
+            <a asp-controller="Appointments" asp-action="Details" asp-route-id="@Model.AppointmentId" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

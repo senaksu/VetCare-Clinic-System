@@ -1,0 +1,147 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var roleLabel = User.IsInRole(UserRoles.Admin) ? "Admin"
+        : User.IsInRole(UserRoles.Veteriner) ? "Veteriner Hekim"
+        : "Hayvan Sahibi";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PatiKlinik Yönetim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (isAuthenticated)
+{
+    <div class="app-shell">
+        <!-- Masaüstü Sabit Sidebar -->
+        <aside class="app-sidebar" aria-label="Ana Menü">
+            <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"/><path d="M6 12h12"/></svg>
+                </span>
+                <span>PatiKlinik</span>
+            </a>
+
+            <nav class="sidebar-nav">
+                <partial name="_SidebarNavPartial" />
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="fw-semibold text-truncate text-white">@User.Identity?.Name</div>
+                <div class="helper-text mb-2">@roleLabel</div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-sm btn-sidebar flex-grow-1" asp-controller="Account" asp-action="Profile">Profil &amp; Ayarlar</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-sm btn-sidebar">Çıkış</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobil Offcanvas Menü -->
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileNavDrawer" aria-labelledby="mobileNavLabel">
+            <div class="offcanvas-header border-bottom">
+                <h5 class="offcanvas-title fw-bold" id="mobileNavLabel" style="color: var(--vet-forest);">PatiKlinik</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Menüyü kapat"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column justify-content-between p-3">
+                <nav class="nav flex-column">
+                    <partial name="_SidebarNavPartial" />
+                </nav>
+                <div class="border-top pt-3 mt-3">
+                    <div class="fw-semibold small">@User.Identity?.Name</div>
+                    <div class="helper-text mb-2">@roleLabel</div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-primary flex-grow-1" asp-controller="Account" asp-action="Profile">Profil</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Çıkış</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNavDrawer" aria-label="Menüyü aç">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <span class="fw-semibold text-truncate" style="color: var(--vet-forest);">@ViewData["Title"]</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    @if (User.IsInRole(UserRoles.Uye))
+                    {
+                        <a class="btn btn-sm btn-primary" asp-controller="Appointments" asp-action="Create">Randevu Oluştur</a>
+                    }
+                    <span class="badge rounded-pill" style="background-color: var(--vet-mint); color: var(--vet-forest); font-weight: 600;">@roleLabel</span>
+                </div>
+            </header>
+
+            <main class="app-content">
+                @if (TempData["SuccessMessage"] is string okMsg)
+                {
+                    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-3" data-auto-dismiss="true" role="alert">
+                        @okMsg
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] is string errMsg)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-3" role="alert">
+                        @errMsg
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+}
+else
+{
+    <header class="public-navbar">
+        <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+            <a class="d-flex align-items-center gap-2 text-decoration-none fw-bold" style="color: var(--vet-forest-dark); font-size: 1.1rem; font-family: 'Plus Jakarta Sans', sans-serif;" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 6v12"/><path d="M6 12h12"/></svg>
+                </span>
+                <span>PatiKlinik</span>
+            </a>
+            <nav class="d-none d-md-flex align-items-center gap-4 small fw-semibold">
+                <a href="/#hizmetler" class="text-decoration-none" style="color: var(--vet-text);">Hizmetler &amp; Ücretler</a>
+                <a href="/#hekimler" class="text-decoration-none" style="color: var(--vet-text);">Hekim Kadromuz</a>
+                <a href="/#subeler" class="text-decoration-none" style="color: var(--vet-text);">Şubeler &amp; Saatler</a>
+            </nav>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-primary" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Online Randevu</a>
+            </div>
+        </div>
+    </header>
+    <main class="container py-4 py-lg-5">
+        @RenderBody()
+    </main>
+    <footer class="border-top bg-white mt-5">
+        <div class="container py-4 d-flex flex-wrap justify-content-between align-items-center gap-2 helper-text">
+            <div><strong style="color: var(--vet-forest-dark);">PatiKlinik</strong> · Çok Şubeli Veteriner Kliniği Randevu ve Hasta Takip Sistemi</div>
+            <div>Dijital Aşı Karnesi · Çakışma Korumalı Randevu · Akıllı Asistan Desteği</div>
+        </div>
+    </footer>
+}
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

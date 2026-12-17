@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı (MCP)";
+    var token = ViewBag.GeneratedToken as string;
+    var baseUrl = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<div class="mb-4">
+    <h1>Yapay Zekâ Asistanı Bağlantısı (MCP)</h1>
+    <p class="text-muted-vet mb-0">Kişisel yapay zekâ istemcinizi (Claude Desktop, VS Code, MCP Inspector) hesabınıza güvenli biçimde bağlayın.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="vet-surface p-4 h-100">
+            <h3 class="mb-2">Kişisel Erişim Anahtarı (Bearer Token)</h3>
+            <p class="text-muted-vet mb-3">Üretilen erişim anahtarı yalnızca kendi hesabınız ve yetki kapsamınızdaki kayıtlar üzerinde işlem yapabilir.</p>
+            <form asp-action="GenerateToken" method="post">
+                <button type="submit" class="btn btn-primary">Yeni Erişim Anahtarı Üret (30 Günlük)</button>
+            </form>
+            @if (!string.IsNullOrEmpty(token))
+            {
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label mb-0" for="mcpTokenBox">Authorization Header Değeri</label>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="navigator.clipboard.writeText(document.getElementById('mcpTokenBox').value); this.innerText='Kopyalandı';">Kopyala</button>
+                    </div>
+                    <textarea id="mcpTokenBox" class="form-control font-monospace small" rows="3" readonly>Bearer @token</textarea>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="vet-surface p-4 h-100">
+            <h3 class="mb-2">Sunucu Adresi ve Kullanılabilir Araçlar</h3>
+            <div class="p-3 rounded-2 mb-3" style="background-color: var(--vet-mint);">
+                <div class="helper-text">Streamable HTTP Bağlantı Adresi</div>
+                <code class="fw-semibold" style="color: var(--vet-forest);">@baseUrl/mcp</code>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+                <li><strong><code>uygun_saatler</code></strong> — Seçilen tarih ve hizmete göre uygun veteriner hekimleri ve boş saat dilimlerini listeler.</li>
+                <li><strong><code>asi_takvimi</code></strong> — Hayvan adıyla geçmiş, yaklaşan ve gecikmiş aşı kayıtlarını sorgular.</li>
+                <li><strong><code>randevu_olustur</code></strong> — Müsaitlik ve çakışma kurallarını doğrulayarak <em>Bekliyor</em> durumunda yeni randevu oluşturur.</li>
+                <li><strong><code>evcil_hayvanlarim</code></strong> — Hesabınıza kayıtlı evcil hayvan profillerini ve kimlik numaralarını listeler.</li>
+                <li><strong><code>hizmetleri_listele</code></strong> — Aktif klinikleri, sunulan hizmetleri, süre ve ücret bilgilerini listeler.</li>
+            </ul>
+        </div>
+    </div>
+</div>

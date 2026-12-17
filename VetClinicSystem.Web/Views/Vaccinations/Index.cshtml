@@ -1,0 +1,81 @@
+@model List<VaccinationRecordDto>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var canWrite = User.IsInRole(UserRoles.Admin) || User.IsInRole(UserRoles.Veteriner);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>Aşı Takvimi ve Kayıtları</h1>
+        <p class="text-muted-vet mb-0">Uygulanan aşı dozları, yaklaşan hatırlatmalar ve gecikmiş dozlar</p>
+    </div>
+    @if (canWrite)
+    {
+        <a class="btn btn-primary" asp-action="Create">Yeni Aşı Kaydı</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="vet-surface p-5 text-center">
+        <h3 class="mb-2">Aşı Kaydı Bulunmuyor</h3>
+        <p class="text-muted-vet mb-3">Henüz kayıtlı bir aşı geçmişi eklenmemiş.</p>
+        @if (canWrite)
+        {
+            <a class="btn btn-primary" asp-action="Create">İlk Aşı Kaydını Ekle</a>
+        }
+    </div>
+}
+else
+{
+    <div class="vet-surface p-4">
+        <div class="timeline-list">
+            @foreach (var v in Model)
+            {
+                var badgeCls = v.DueStatus == VaccinationDueStatus.Gecikti ? "status-overdue-vax"
+                    : v.DueStatus == VaccinationDueStatus.Yaklasiyor ? "status-upcoming-vax" : "status-done-vax";
+                <div class="timeline-item">
+                    <span class="timeline-dot"></span>
+                    <div class="p-3 rounded-2 border d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-bold" style="color: var(--vet-forest);">@v.PetName — @v.VaccineName</div>
+                            <div class="helper-text mt-1">
+                                Yapıldığı Tarih: <strong>@v.AdministeredDate.ToString("dd.MM.yyyy")</strong>
+                                @if (v.NextDueDate.HasValue)
+                                {
+                                    <span> · Sonraki Doz: <strong>@v.NextDueDate.Value.ToString("dd.MM.yyyy")</strong></span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(v.DueRelativeText))
+                                {
+                                    <span> · <strong>@v.DueRelativeText</strong></span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(v.VeterinarianName))
+                                {
+                                    <span> · @v.VeterinarianName</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(v.Notes))
+                            {
+                                <div class="small text-muted-vet mt-1">@v.Notes</div>
+                            }
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="status-badge @badgeCls">@v.DueStatusLabel</span>
+                            @if (User.IsInRole(UserRoles.Uye) && (v.DueStatus is VaccinationDueStatus.Gecikti or VaccinationDueStatus.Yaklasiyor))
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Create" asp-route-petId="@v.PetId">Randevu Al</a>
+                            }
+                            @if (canWrite)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                                <form asp-action="Delete" method="post" onsubmit="return confirm('Aşı kaydını silmek istiyor musunuz?');">
+                                    <input type="hidden" name="id" value="@v.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,62 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profil ve Hesap Ayarları";
+}
+<div class="mb-4">
+    <h1>Profil ve Hesap Ayarları</h1>
+    <p class="text-muted-vet mb-0">İletişim bilgilerinizi ve hesap şifrenizi güncelleyin.</p>
+</div>
+<div class="vet-surface p-4" style="max-width: 640px;">
+    <form asp-action="Profile" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control bg-light" readonly />
+        </div>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+        </div>
+        <div class="border-top pt-3 mb-3">
+            <h3 class="mb-1">Şifre Değiştir</h3>
+            <p class="helper-text mb-3">Şifrenizi değiştirmek istemiyorsanız bu alanları boş bırakın.</p>
+            <div class="mb-3">
+                <label asp-for="CurrentPassword" class="form-label"></label>
+                <input asp-for="CurrentPassword" class="form-control" />
+                <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="NewPassword" class="form-label"></label>
+                    <input asp-for="NewPassword" class="form-control" />
+                    <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmNewPassword" class="form-label"></label>
+                    <input asp-for="ConfirmNewPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmNewPassword" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+    </form>
+</div>
+
+<div class="vet-surface p-4 mt-4" style="max-width: 640px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h3 class="mb-1">Yapay Zekâ Asistanı Bağlantısı</h3>
+            <p class="helper-text mb-0">
+                Kişisel yapay zekâ asistanınızı (Claude Desktop, VS Code vb.) hesabınıza bağlayarak aşı takvimini ve uygun randevu saatlerini sorgulayabilirsiniz.
+            </p>
+        </div>
+        <a asp-controller="McpInfo" asp-action="Index" class="btn btn-outline-primary btn-sm">Erişim Anahtarı Yönetimi</a>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

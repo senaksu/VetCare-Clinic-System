@@ -1,0 +1,12 @@
+@model VeterinarianAvailabilityFormViewModel
+@{
+    ViewData["Title"] = "Hekim Müsaitlik Saatleri";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>Hekim Çalışma ve İstisna Takvimi</h1>
+        <p class="text-muted-vet mb-0">Haftalık mesai, öğle arası ve tarih bazlı kapalı saat blokları</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hekim Listesine Dön</a>
+</div>
+<partial name="_AvailabilityFormPartial" model="Model" />

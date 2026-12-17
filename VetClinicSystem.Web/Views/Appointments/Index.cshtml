@@ -1,0 +1,182 @@
+@model AppointmentIndexViewModel
+@{
+    ViewData["Title"] = "Randevular";
+    var isAdmin = User.IsInRole(UserRoles.Admin);
+    var isVet = User.IsInRole(UserRoles.Veteriner);
+    var hasAdvanced = Model.Filter.ClinicId.HasValue || Model.Filter.VeterinarianId.HasValue || Model.Filter.ClinicServiceId.HasValue;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>@(User.IsInRole(UserRoles.Uye) ? "Randevularım" : "Randevu Yönetimi")</h1>
+        <p class="text-muted-vet mb-0">Tarih, durum ve hekime göre randevu listesi</p>
+    </div>
+    @if (isAdmin || User.IsInRole(UserRoles.Uye))
+    {
+        <a class="btn btn-primary" asp-action="Create">Yeni Randevu Oluştur</a>
+    }
+</div>
+
+<form method="get" class="vet-surface p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Arama</label>
+            <input type="text" name="SearchTerm" value="@Model.Filter.SearchTerm" class="form-control" placeholder="Hayvan, hekim veya hizmet..." />
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label class="form-label">Durum</label>
+            <select name="Status" class="form-select">
+                <option value="">Tüm Durumlar</option>
+                @foreach (AppointmentStatus st in Enum.GetValues(typeof(AppointmentStatus)))
+                {
+                    <option value="@((int)st)" selected="@(Model.Filter.Status == st)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label class="form-label">Başlangıç</label>
+            <input type="date" name="FromDate" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#advFilters">Gelişmiş</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        </div>
+    </div>
+
+    <div class="collapse @(hasAdvanced ? "show" : "") mt-3 pt-3 border-top" id="advFilters">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label">Bitiş Tarihi</label>
+                <input type="date" name="ToDate" value="@Model.Filter.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Klinik</label>
+                <select name="ClinicId" asp-items="Model.ClinicOptions" class="form-select"><option value="">Tümü</option></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Veteriner</label>
+                <select name="VeterinarianId" asp-items="Model.VeterinarianOptions" class="form-select"><option value="">Tümü</option></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Hizmet</label>
+                <select name="ClinicServiceId" asp-items="Model.ServiceOptions" class="form-select"><option value="">Tümü</option></select>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Appointments.Any())
+{
+    <div class="vet-surface p-5 text-center">
+        <h3 class="mb-2">Randevu Bulunamadı</h3>
+        <p class="text-muted-vet mb-3">Seçilen filtrelere uygun randevu kaydı yok.</p>
+        <a asp-action="Index" class="btn btn-outline-primary">Filtreleri Temizle</a>
+    </div>
+}
+else
+{
+    <div class="vet-surface p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="vet-table">
+                <thead>
+                    <tr>
+                        <th>Tarih ve Saat</th>
+                        <th>Hayvan</th>
+                        <th>Hizmet / Klinik</th>
+                        @if (!isVet)
+                        {
+                            <th>Veteriner</th>
+                        }
+                        <th>Ücret</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var a in Model.Appointments)
+                {
+                    var isFutureDate = a.AppointmentDate.Date > DateTime.Today;
+                    var hasStarted = (a.AppointmentDate.Date + a.StartTime) <= DateTime.Now;
+                    var isMember = User.IsInRole(UserRoles.Uye);
+                    <tr>
+                        <td class="text-nowrap">
+                            <div class="fw-semibold">@a.AppointmentDate.ToString("dd.MM.yyyy")</div>
+                            <div class="helper-text">@a.StartTime.ToString(@"hh\:mm") - @a.EndTime.ToString(@"hh\:mm") (@a.DurationMinutes dk)</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@a.PetName</div>
+                            @if (!isMember)
+                            {
+                                <div class="helper-text">@a.OwnerName</div>
+                            }
+                        </td>
+                        <td>
+                            <div>@a.ServiceName</div>
+                            <div class="helper-text">@a.ClinicName</div>
+                        </td>
+                        @if (!isVet)
+                        {
+                            <td>@a.VeterinarianName</td>
+                        }
+                        <td class="text-nowrap fw-semibold">@a.Price.ToString("N2") TL</td>
+                        <td><partial name="_AppointmentStatusBadge" model="a.Status" /></td>
+                        <td class="text-end text-nowrap">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@a.Id">Detay</a>
+                                @if ((isAdmin || isVet) && a.Status == AppointmentStatus.Bekliyor)
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@a.Id" />
+                                        <input type="hidden" name="newStatus" value="@AppointmentStatus.Onaylandi" />
+                                        <button type="submit" class="btn btn-sm btn-primary">Onayla</button>
+                                    </form>
+                                }
+                                @if (((isAdmin || isVet) && a.Status == AppointmentStatus.Bekliyor)
+                                    || ((isAdmin || isVet) && a.Status == AppointmentStatus.Onaylandi && !isFutureDate)
+                                    || ((a.Status is AppointmentStatus.Bekliyor or AppointmentStatus.Onaylandi) && (!isMember || !hasStarted)))
+                                {
+                                    <div class="dropdown d-inline">
+                                        <button class="btn btn-sm btn-outline-secondary px-2" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-label="Diğer işlemler">⋯</button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
+                                            @if ((isAdmin || isVet) && a.Status == AppointmentStatus.Onaylandi && !isFutureDate)
+                                            {
+                                                <li>
+                                                    <form asp-action="UpdateStatus" method="post">
+                                                        <input type="hidden" name="id" value="@a.Id" />
+                                                        <input type="hidden" name="newStatus" value="@AppointmentStatus.Tamamlandi" />
+                                                        <button type="submit" class="dropdown-item">Tamamlandı İşaretle</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            @if ((isAdmin || isVet) && a.Status == AppointmentStatus.Bekliyor)
+                                            {
+                                                <li>
+                                                    <form asp-action="UpdateStatus" method="post">
+                                                        <input type="hidden" name="id" value="@a.Id" />
+                                                        <input type="hidden" name="newStatus" value="@AppointmentStatus.Reddedildi" />
+                                                        <button type="submit" class="dropdown-item text-danger">Talebi Reddet</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                            @if ((a.Status is AppointmentStatus.Bekliyor or AppointmentStatus.Onaylandi) && (!isMember || !hasStarted))
+                                            {
+                                                <li>
+                                                    <form asp-action="UpdateStatus" method="post" onsubmit="return confirm('Randevuyu iptal etmek istiyor musunuz?');">
+                                                        <input type="hidden" name="id" value="@a.Id" />
+                                                        <input type="hidden" name="newStatus" value="@AppointmentStatus.IptalEdildi" />
+                                                        <button type="submit" class="dropdown-item text-muted">Randevuyu İptal Et</button>
+                                                    </form>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

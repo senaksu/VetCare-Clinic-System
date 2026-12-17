@@ -1,0 +1,179 @@
+@model VeterinarianAvailabilityFormViewModel
+@{
+    var targetController = Model.IsAdminContext ? "Veterinarians" : "VetPanel";
+}
+<div class="vet-surface-mint p-3 px-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <div class="fw-bold" style="color: var(--vet-forest-dark); font-size: 1.02rem;">@Model.VeterinarianName</div>
+        <div class="helper-text">Bağlı Şube ve Mesai Sınırları: <strong>@Model.ClinicHoursInfo</strong></div>
+    </div>
+    <div class="helper-text">
+        Mevcut onaylı/bekleyen randevularla çakışan saat daraltmaları veya izin blokları otomatik engellenir.
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Sol Sütun: Haftalık Rutin Çalışma ve Öğle Arası Takvimi -->
+    <div class="col-xl-7">
+        <div class="vet-surface p-4 h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h3 class="mb-1">Haftalık Çalışma ve Öğle Arası Düzeni</h3>
+                    <p class="helper-text mb-0">Öğle arası tanımlandığında bu aralıkta randevu slotu açılmaz ve takvimde <em>Öğle Arası</em> olarak işaretlenir.</p>
+                </div>
+            </div>
+
+            <form asp-controller="@targetController" asp-action="Availability" method="post">
+                <input type="hidden" asp-for="VeterinarianId" />
+                <input type="hidden" asp-for="VeterinarianName" />
+                <input type="hidden" asp-for="ClinicHoursInfo" />
+                <input type="hidden" asp-for="IsAdminContext" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="table-responsive">
+                    <table class="vet-table">
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th>Durum</th>
+                                <th>Mesai Başlangıç / Bitiş</th>
+                                <th>Öğle Arası (İsteğe Bağlı)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @for (int i = 0; i < Model.Days.Count; i++)
+                        {
+                            <tr class="avail-day-row @(Model.Days[i].IsAvailable ? "" : "row-unavailable")">
+                                <td class="fw-semibold text-nowrap">
+                                    @Model.Days[i].DayLabel
+                                    <input type="hidden" asp-for="Days[i].DayOfWeek" />
+                                    <input type="hidden" asp-for="Days[i].DayLabel" />
+                                </td>
+                                <td>
+                                    <div class="form-check form-switch m-0">
+                                        <input type="checkbox"
+                                               asp-for="Days[i].IsAvailable"
+                                               class="form-check-input js-day-toggle"
+                                               role="switch"
+                                               style="width: 2.4em; height: 1.25em; cursor: pointer;" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input type="time" asp-for="Days[i].StartTime" class="form-control form-control-sm tabular-nums" style="min-width: 102px;" />
+                                        <span class="text-muted-vet">–</span>
+                                        <input type="time" asp-for="Days[i].EndTime" class="form-control form-control-sm tabular-nums" style="min-width: 102px;" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <input type="time" asp-for="Days[i].BreakStartTime" class="form-control form-control-sm tabular-nums js-break-input" style="min-width: 102px;" />
+                                        <span class="text-muted-vet">–</span>
+                                        <input type="time" asp-for="Days[i].BreakEndTime" class="form-control form-control-sm tabular-nums js-break-input" style="min-width: 102px;" />
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 js-clear-break" title="Öğle arasını temizle">Temizle</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary px-4">Haftalık Takvimi Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sağ Sütun: Tarih Bazlı Tekil Saat Bloklama / Ara Verme (İstisna Takvimi) -->
+    <div class="col-xl-5">
+        <div class="vet-surface p-4 mb-4">
+            <h3 class="mb-1">Tarih Bazlı Özel Bloklama / Kısa İzin</h3>
+            <p class="helper-text mb-3">
+                Tüm günü kapatmadan yalnızca seçilen tarihteki belirli saat aralığını (ör. Perşembe 14:00 – 16:00) randevuya kapatın.
+            </p>
+
+            <form asp-controller="@targetController" asp-action="AddBlockedSlot" method="post">
+                <input type="hidden" name="VeterinarianId" value="@Model.VeterinarianId" />
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-12">
+                        <label class="form-label">Tarih</label>
+                        <input type="date"
+                               name="BlockedDate"
+                               value="@Model.NewBlockedDate.ToString("yyyy-MM-dd")"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               class="form-control"
+                               required />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Başlangıç Saati</label>
+                        <input type="time" name="StartTime" value="@Model.NewBlockStartTime.ToString(@"hh\:mm")" class="form-control tabular-nums" required />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Bitiş Saati</label>
+                        <input type="time" name="EndTime" value="@Model.NewBlockEndTime.ToString(@"hh\:mm")" class="form-control tabular-nums" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Açıklama / Neden (İsteğe Bağlı)</label>
+                        <input type="text" name="Reason" maxlength="200" class="form-control" placeholder="Ör. Cerrahi operasyon, klinik toplantısı, kısa izin..." />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-outline-primary w-100">Seçili Saat Aralığını Kapat</button>
+            </form>
+        </div>
+
+        <div class="vet-surface p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="mb-0">Tanımlı Kapalı Saat İstisnaları</h3>
+                <span class="badge rounded-pill" style="background-color: var(--vet-mint); color: var(--vet-forest);">@Model.BlockedSlots.Count kayıt</span>
+            </div>
+
+            @if (!Model.BlockedSlots.Any())
+            {
+                <div class="p-3 rounded-2 text-center helper-text" style="background-color: var(--vet-bg);">
+                    İleri tarihli tanımlanmış özel saat bloklaması bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var b in Model.BlockedSlots)
+                    {
+                        <div class="p-3 rounded-2 border d-flex justify-content-between align-items-center gap-2" style="background-color: #FAFBF9;">
+                            <div>
+                                <div class="fw-semibold tabular-nums" style="color: var(--vet-forest-dark);">
+                                    @b.BlockedDate.ToString("dd.MM.yyyy") · @b.StartTime.ToString(@"hh\:mm") – @b.EndTime.ToString(@"hh\:mm")
+                                </div>
+                                <div class="helper-text">@(string.IsNullOrWhiteSpace(b.Reason) ? "Hekim özel mola / kapalı aralık" : b.Reason)</div>
+                            </div>
+                            <form asp-controller="@targetController" asp-action="DeleteBlockedSlot" method="post" onsubmit="return confirm('Bu kapalı saat bloğunu kaldırmak istiyor musunuz?');">
+                                <input type="hidden" name="id" value="@b.Id" />
+                                <input type="hidden" name="veterinarianId" value="@Model.VeterinarianId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Kaldır</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".js-day-toggle").forEach(function (chk) {
+            chk.addEventListener("change", function () {
+                var row = chk.closest("tr");
+                if (row) row.classList.toggle("row-unavailable", !chk.checked);
+            });
+        });
+        document.querySelectorAll(".js-clear-break").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var row = btn.closest("tr");
+                if (!row) return;
+                row.querySelectorAll(".js-break-input").forEach(function (inp) { inp.value = ""; });
+            });
+        });
+    });
+</script>

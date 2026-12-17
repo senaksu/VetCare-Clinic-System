@@ -1,0 +1,49 @@
+@model ClinicSaveDto
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Klinik Düzenle" : "Yeni Klinik";
+}
+<div class="mb-4">
+    <h1>@ViewData["Title"]</h1>
+    <p class="text-muted-vet mb-0">Klinik iletişim bilgileri ve günlük açık olduğu saat aralığı</p>
+</div>
+<div class="vet-surface p-4" style="max-width: 680px;">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Klinik Adı</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label">Adres</label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">Telefon</label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="OpeningTime" class="form-label">Açılış Saati</label>
+                <input asp-for="OpeningTime" type="time" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ClosingTime" class="form-label">Kapanış Saati</label>
+                <input asp-for="ClosingTime" type="time" class="form-control" />
+            </div>
+        </div>
+        <div class="form-check mb-4">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label">Klinik Aktif</label>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

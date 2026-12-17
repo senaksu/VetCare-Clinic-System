@@ -1,0 +1,192 @@
+@model HomeShowcaseViewModel
+@{
+    ViewData["Title"] = "Klinik Randevu ve Hasta Takip";
+    var minDuration = Model.ActiveServices.Any() ? Model.ActiveServices.Min(s => s.DurationMinutes) : 20;
+    var maxDuration = Model.ActiveServices.Any() ? Model.ActiveServices.Max(s => s.DurationMinutes) : 90;
+}
+
+<section class="hero-banner mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 small fw-semibold" style="background: rgba(255,255,255,0.12); color: #CBEAD9;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #6FD1A3;"></span>
+                Çok Şubeli Veteriner Kliniği ve Dijital Sağlık Kayıtları
+            </div>
+            <h1 class="mb-3">
+                Evcil dostunuzun muayene, aşı takvimi ve uzman randevuları tek merkezde.
+            </h1>
+            <p class="mb-4" style="max-width: 560px; font-size: 1.02rem; color: rgba(255,255,255,0.82);">
+                Şubelerimizin çalışma saatlerini, uzman veteriner hekimlerimizin gerçek zamanlı müsaitliklerini ve şeffaf işlem sürelerini inceleyerek saniyeler içinde randevu planlayın.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-sand px-4 py-2" asp-controller="Account" asp-action="Register">Online Randevu Planla</a>
+                <a class="btn btn-sidebar px-4 py-2" asp-controller="Account" asp-action="Login">Hesabıma Giriş Yap</a>
+                <a class="btn btn-sidebar px-3 py-2" href="#hizmetler">Ücret Tarifesi</a>
+            </div>
+            <div class="row g-3 pt-2" style="max-width: 540px;">
+                <div class="col-4">
+                    <div class="fw-bold fs-4 tabular-nums">@Model.ActiveClinics.Count</div>
+                    <div class="small" style="color: rgba(255,255,255,0.7);">Aktif Klinik Şubesi</div>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold fs-4 tabular-nums">@Model.ActiveVeterinarians.Count</div>
+                    <div class="small" style="color: rgba(255,255,255,0.7);">Uzman Veteriner Hekim</div>
+                </div>
+                <div class="col-4">
+                    <div class="fw-bold fs-4 tabular-nums">@minDuration–@maxDuration dk</div>
+                    <div class="small" style="color: rgba(255,255,255,0.7);">Planlı İşlem Süresi</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="hero-glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: rgba(255,255,255,0.14) !important;">
+                    <span class="fw-semibold small text-white">Klinik Hizmet Standartlarımız</span>
+                    <span class="badge rounded-pill" style="background: rgba(111, 209, 163, 0.2); color: #9BEBC3;">Canlı Sistem</span>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="kpi-icon kpi-icon-emerald" style="width: 38px; height: 38px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-white small">Gerçek Zamanlı Müsaitlik Motoru</div>
+                            <div class="small" style="color: rgba(255,255,255,0.72);">Hekim mesaisi, öğle molası ve işlem süresine göre çakışmasız saat seçimi.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="kpi-icon kpi-icon-amber" style="width: 38px; height: 38px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 2 4 4"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-white small">Dijital Aşı Karnesi ve Rapel Takibi</div>
+                            <div class="small" style="color: rgba(255,255,255,0.72);">Yaklaşan ve geciken aşı dozları için otomatik gün hesabı ve tek tıkla randevu.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="kpi-icon kpi-icon-sky" style="width: 38px; height: 38px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-semibold text-white small">Muayene Geçmişi ve Akıllı Asistan</div>
+                            <div class="small" style="color: rgba(255,255,255,0.72);">Hekim teşhis/tedavi notlarına ve kişisel yapay zekâ asistanı bağlantısına güvenli erişim.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 1. Gerçek Veritabanı Hizmetleri ve Ücret Tarifesi -->
+<section id="hizmetler" class="mb-5 pt-2">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <div class="text-uppercase fw-bold small mb-1" style="color: var(--vet-emerald); letter-spacing: 0.07em;">Klinik İşlemler</div>
+            <h2 class="mb-1" style="font-size: 1.55rem;">Sunulan Hizmetler ve Şeffaf Ücret Tarifesi</h2>
+            <p class="text-muted-vet mb-0">Şubelerimizde aktif olarak uygulanan tanı, koruyucu hekimlik, cerrahi ve bakım hizmetleri</p>
+        </div>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-sm">Randevu Almak İçin Giriş Yapın</a>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var s in Model.ActiveServices)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-surface vet-surface-interactive p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <span class="badge rounded-pill" style="background-color: var(--vet-mint); color: var(--vet-forest); font-weight: 600;">@s.ClinicName</span>
+                            <span class="helper-text fw-semibold tabular-nums">@s.DurationMinutes dk</span>
+                        </div>
+                        <h3 class="mb-2" style="color: var(--vet-forest-dark);">@s.Name</h3>
+                        <p class="text-muted-vet small mb-3">@(string.IsNullOrWhiteSpace(s.Description) ? "Uzman veteriner hekim kontrolünde planlı klinik uygulaması." : s.Description)</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <div>
+                            <div class="helper-text">İşlem Ücreti</div>
+                            <div class="fw-bold tabular-nums" style="color: var(--vet-forest-dark); font-size: 1.08rem;">@s.Price.ToString("N2") TL</div>
+                        </div>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-outline-primary">Saatleri Gör</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 2. Uzman Veteriner Hekim Kadromuz -->
+<section id="hekimler" class="mb-5 pt-2">
+    <div class="mb-4">
+        <div class="text-uppercase fw-bold small mb-1" style="color: var(--vet-emerald); letter-spacing: 0.07em;">Hekim Kadromuz</div>
+        <h2 class="mb-1" style="font-size: 1.55rem;">Uzman Veteriner Hekimlerimiz</h2>
+        <p class="text-muted-vet mb-0">Her biri kendi uzmanlık alanındaki klinik işlemler için tanımlı takvimle hizmet verir</p>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var v in Model.ActiveVeterinarians)
+        {
+            var words = v.FullName.Replace("Vet. Hek.", "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var initials = words.Length >= 2
+                ? $"{words[0][0]}{words[^1][0]}".ToUpperInvariant()
+                : (words.Length == 1 ? words[0][..1].ToUpperInvariant() : "VH");
+            <div class="col-md-4">
+                <div class="vet-surface p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="vet-monogram">@initials</div>
+                            <div>
+                                <h3 class="mb-0" style="color: var(--vet-forest-dark);">@v.FullName</h3>
+                                <div class="small fw-semibold" style="color: var(--vet-emerald);">@v.Specialty</div>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(v.Bio))
+                        {
+                            <p class="text-muted-vet small mb-3">@v.Bio</p>
+                        }
+                    </div>
+                    <div class="pt-3 border-top">
+                        <div class="helper-text mb-2">Görev Şubesi: <strong style="color: var(--vet-text);">@v.ClinicName</strong></div>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var svc in v.OfferedServices)
+                            {
+                                <span class="badge rounded-pill border text-dark fw-normal" style="background-color: #F7FAF8;">@svc.Name</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- 3. Aktif Şubelerimiz ve Çalışma Saatleri -->
+<section id="subeler" class="pt-2">
+    <div class="mb-4">
+        <div class="text-uppercase fw-bold small mb-1" style="color: var(--vet-emerald); letter-spacing: 0.07em;">Lokasyonlar</div>
+        <h2 class="mb-1" style="font-size: 1.55rem;">Şubelerimiz ve Mesai Saatleri</h2>
+        <p class="text-muted-vet mb-0">Randevular yalnızca ilgili şubenin açık olduğu saat aralıklarında oluşturulabilir</p>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var c in Model.ActiveClinics)
+        {
+            <div class="col-md-6">
+                <div class="vet-surface p-4 h-100">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <h3 class="mb-1" style="color: var(--vet-forest-dark); font-size: 1.12rem;">@c.Name</h3>
+                            <div class="text-muted-vet small">@c.Address</div>
+                        </div>
+                        <span class="status-badge status-approved tabular-nums">@c.OpeningTime.ToString(@"hh\:mm") – @c.ClosingTime.ToString(@"hh\:mm")</span>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top small">
+                        <div class="text-muted-vet">Telefon: <strong class="tabular-nums" style="color: var(--vet-text);">@c.Phone</strong></div>
+                        <div class="helper-text">@c.VeterinarianCount uzman hekim · @c.ServiceCount aktif hizmet</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,151 @@
+@model AdminDashboardDto
+@{
+    ViewData["Title"] = "Genel Bakış";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>Klinik Yönetim Özeti</h1>
+        <p class="text-muted-vet mb-0">Şube geneli günlük randevu akışı, onay bekleyen talepler ve aktif kapasite</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-controller="AdminDashboard" asp-action="Reports">Ciro &amp; Raporlar</a>
+        <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create">Yeni Randevu</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="kpi-card" asp-controller="Appointments" asp-action="Index" asp-route-FromDate="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-ToDate="@DateTime.Today.ToString("yyyy-MM-dd")">
+            <div>
+                <div class="helper-text fw-semibold">Bugünkü Randevular</div>
+                <div class="kpi-value">@Model.TodayAppointmentCount</div>
+                <div class="kpi-sub">Günlük klinik takvimi</div>
+            </div>
+            <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="kpi-card" asp-controller="Appointments" asp-action="Index" asp-route-Status="@((int)AppointmentStatus.Bekliyor)">
+            <div>
+                <div class="helper-text fw-semibold">Onay Bekleyenler</div>
+                <div class="kpi-value">@Model.PendingAppointmentCount</div>
+                <div class="kpi-sub">Yanıt bekleyen talepler</div>
+            </div>
+            <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="kpi-card" asp-controller="Pets" asp-action="Index">
+            <div>
+                <div class="helper-text fw-semibold">Kayıtlı Hasta</div>
+                <div class="kpi-value">@Model.TotalPetCount</div>
+                <div class="kpi-sub">Aktif hayvan profilleri</div>
+            </div>
+            <span class="kpi-icon kpi-icon-sky" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="kpi-card" asp-controller="Veterinarians" asp-action="Index">
+            <div>
+                <div class="helper-text fw-semibold">Aktif Veteriner</div>
+                <div class="kpi-value">@Model.ActiveVeterinarianCount</div>
+                <div class="kpi-sub">Görevdeki uzman kadro</div>
+            </div>
+            <span class="kpi-icon kpi-icon-sage" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </span>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="vet-surface p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Bugünkü Randevu Akışı</h2>
+                <a class="small text-decoration-none fw-semibold" style="color: var(--vet-forest);" asp-controller="Appointments" asp-action="Index">Tüm Randevular →</a>
+            </div>
+            @if (!Model.TodayAppointments.Any())
+            {
+                <div class="p-4 text-center rounded-3" style="background-color: var(--vet-bg);">
+                    <div class="fw-semibold mb-1" style="color: var(--vet-forest-dark);">Bugün için planlanmış randevu bulunmuyor</div>
+                    <p class="helper-text mb-3">İleri tarihli randevuları inceleyebilir veya yeni randevu oluşturabilirsiniz.</p>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Index">Randevu Takvimine Git</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="vet-table">
+                        <thead><tr><th>Saat</th><th>Hasta</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var a in Model.TodayAppointments)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-nowrap">@a.StartTime.ToString(@"hh\:mm") – @a.EndTime.ToString(@"hh\:mm")</td>
+                                <td><strong>@a.PetName</strong><div class="helper-text">@a.OwnerName</div></td>
+                                <td>@a.ServiceName</td>
+                                <td>@a.VeterinarianName</td>
+                                <td><partial name="_AppointmentStatusBadge" model="a.Status" /></td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Detay</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vet-surface p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Onay Bekleyen Talepler</h2>
+                @if (Model.PendingAppointments.Any())
+                {
+                    <span class="status-badge status-pending">@Model.PendingAppointments.Count talep</span>
+                }
+            </div>
+            @if (!Model.PendingAppointments.Any())
+            {
+                <div class="p-4 text-center rounded-3" style="background-color: var(--vet-bg);">
+                    <p class="mb-0 text-muted-vet">Şu anda onay bekleyen randevu talebi bulunmuyor.</p>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                @foreach (var a in Model.PendingAppointments)
+                {
+                    <div class="p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: #FAFBF9;">
+                        <div>
+                            <div class="fw-semibold" style="color: var(--vet-forest-dark);">@a.PetName · @a.ServiceName</div>
+                            <div class="helper-text tabular-nums">@a.AppointmentDate.ToString("dd.MM.yyyy") @a.StartTime.ToString(@"hh\:mm") · @a.VeterinarianName</div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <form asp-controller="Appointments" asp-action="UpdateStatus" method="post">
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <input type="hidden" name="newStatus" value="@AppointmentStatus.Onaylandi" />
+                                <input type="hidden" name="returnUrl" value="/AdminDashboard" />
+                                <button class="btn btn-sm btn-primary" type="submit">Onayla</button>
+                            </form>
+                            <form asp-controller="Appointments" asp-action="UpdateStatus" method="post">
+                                <input type="hidden" name="id" value="@a.Id" />
+                                <input type="hidden" name="newStatus" value="@AppointmentStatus.Reddedildi" />
+                                <input type="hidden" name="returnUrl" value="/AdminDashboard" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Reddet</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                </div>
+            }
+        </div>
+    </div>
+</div>

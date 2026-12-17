@@ -1,0 +1,52 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-9 col-xl-8">
+        <div class="auth-split-card row g-0">
+            <div class="col-md-5 auth-aside">
+                <div>
+                    <div class="d-inline-block px-3 py-1 rounded-pill small fw-semibold mb-3" style="background: rgba(255,255,255,0.12); color: #B9EBD4;">
+                        PatiKlinik Hasta &amp; Hekim Portalı
+                    </div>
+                    <h2 class="text-white mb-2" style="font-size: 1.45rem;">Klinik hesabınıza güvenle bağlanın.</h2>
+                    <p class="small mb-0" style="color: rgba(255,255,255,0.78);">
+                        Hayvan sahipleri aşı takvimini ve online randevularını yönetir; veteriner hekimler günlük muayene ve onay kuyruğuna erişir.
+                    </p>
+                </div>
+                <div class="pt-4 mt-4 border-top small" style="border-color: rgba(255,255,255,0.14) !important; color: rgba(255,255,255,0.75);">
+                    <div class="fw-semibold text-white mb-1">Tek Merkezli Erişim</div>
+                    Hesap rolünüze göre Yönetim, Hekim veya Hasta Sahibi çalışma alanına otomatik yönlendirilirsiniz.
+                </div>
+            </div>
+            <div class="col-md-7 p-4 p-lg-5">
+                <h1 class="mb-1" style="font-size: 1.55rem;">Hesabınıza Giriş Yapın</h1>
+                <p class="text-muted-vet mb-4">Kayıtlı e-posta adresiniz ve şifrenizle devam edin.</p>
+                <form asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="username" placeholder="ornek@eposta.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small"></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">Giriş Yap</button>
+                </form>
+                <div class="text-center mt-4 pt-3 border-top helper-text">
+                    Henüz hesabınız yok mu? <a asp-action="Register" class="fw-semibold text-decoration-none" style="color: var(--vet-forest);">Hayvan Sahibi Kaydı Oluşturun</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,200 @@
+@using System.Text.Json
+@model ClinicReportSummaryDto
+@{
+    ViewData["Title"] = "Raporlar";
+    var clinics = ViewBag.Clinics as List<ClinicDto> ?? [];
+    var services = ViewBag.Services as List<ClinicServiceDto> ?? [];
+    int? selectedClinicId = ViewBag.SelectedClinicId;
+    int? selectedServiceId = ViewBag.SelectedServiceId;
+}
+<div class="mb-4">
+    <h1>Klinik Raporları ve Ciro Analizi</h1>
+    <p class="text-muted-vet mb-0">Tarih aralığı, klinik ve hizmet bazlı gerçek randevu ve gelir dağılımları</p>
+</div>
+
+<form method="get" class="vet-surface p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label">Başlangıç Tarihi</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label">Bitiş Tarihi</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label">Klinik</label>
+            <select name="clinicId" class="form-select">
+                <option value="">Tüm Klinikler</option>
+                @foreach (var c in clinics)
+                {
+                    <option value="@c.Id" selected="@(selectedClinicId == c.Id)">@c.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label">Hizmet</label>
+            <select name="serviceId" class="form-select">
+                <option value="">Tüm Hizmetler</option>
+                @foreach (var s in services)
+                {
+                    <option value="@s.Id" selected="@(selectedServiceId == s.Id)">@s.ClinicName - @s.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Raporu Filtrele</button>
+            <a asp-action="Reports" class="btn btn-outline-secondary">Filtreleri Temizle</a>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div>
+                <div class="helper-text fw-semibold">Toplam Randevu</div>
+                <div class="kpi-value">@Model.TotalAppointments</div>
+                <div class="kpi-sub">Filtrelenen dönemdeki tüm kayıtlar</div>
+            </div>
+            <span class="kpi-icon kpi-icon-sky" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div>
+                <div class="helper-text fw-semibold">Tamamlanan Muayene &amp; İşlem</div>
+                <div class="kpi-value">@Model.CompletedAppointments</div>
+                <div class="kpi-sub">Kesinleşen klinik işlemleri</div>
+            </div>
+            <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div>
+                <div class="helper-text fw-semibold">Gerçekleşen Ciro</div>
+                <div class="kpi-value">@Model.TotalRevenue.ToString("N2") TL</div>
+                <div class="kpi-sub">Sabitlenmiş (snapshot) işlem ücretleri</div>
+            </div>
+            <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+        </div>
+    </div>
+</div>
+
+@if (!Model.ByService.Any() && !Model.ByMonth.Any())
+{
+    <div class="vet-surface p-5 text-center">
+        <h3 class="mb-2">Seçilen Kriterlere Uygun Veri Bulunamadı</h3>
+        <p class="text-muted-vet mb-3">Tarih aralığını genişleterek veya filtreleri temizleyerek tekrar deneyin.</p>
+        <a asp-action="Reports" class="btn btn-outline-primary">Filtreleri Temizle</a>
+    </div>
+}
+else
+{
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="vet-surface p-4 h-100">
+                <h3 class="mb-1">Hizmet Türüne Göre Randevu Dağılımı</h3>
+                <p class="helper-text mb-3">Birim: Randevu Adedi</p>
+                <canvas id="serviceChart" height="210"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="vet-surface p-4 h-100">
+                <h3 class="mb-1">Aylık Ciro ve Randevu Eğilimi</h3>
+                <p class="helper-text mb-3">Sol eksen: Tamamlanan Ciro (TL) · Sağ eksen: Toplam Randevu Adedi</p>
+                <canvas id="monthlyChart" height="210"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="vet-surface p-4">
+        <h3 class="mb-3">Hizmet Türüne Göre Detaylı Ciro Tablosu</h3>
+        <div class="table-responsive">
+            <table class="vet-table">
+                <thead><tr><th>Hizmet</th><th>Klinik</th><th>Toplam</th><th>Tamamlanan</th><th>Onaylı</th><th>Bekleyen</th><th>Ciro (TL)</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.ByService)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.ServiceName</td>
+                        <td>@item.ClinicName</td>
+                        <td>@item.TotalAppointments</td>
+                        <td>@item.CompletedAppointments</td>
+                        <td>@item.ApprovedAppointments</td>
+                        <td>@item.PendingAppointments</td>
+                        <td class="fw-semibold">@item.TotalRevenue.ToString("N2") TL</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+@if (Model.ByService.Any() || Model.ByMonth.Any())
+{
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        const svcLabels = @Html.Raw(JsonSerializer.Serialize(Model.ByService.Select(x => x.ServiceName)));
+        const svcCounts = @Html.Raw(JsonSerializer.Serialize(Model.ByService.Select(x => x.TotalAppointments)));
+        new Chart(document.getElementById('serviceChart'), {
+            type: 'bar',
+            data: {
+                labels: svcLabels,
+                datasets: [{ label: 'Randevu Adedi', data: svcCounts, backgroundColor: '#243D35', borderRadius: 6 }]
+            },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        const monthLabels = @Html.Raw(JsonSerializer.Serialize(Model.ByMonth.Select(x => x.MonthLabel)));
+        const monthRev = @Html.Raw(JsonSerializer.Serialize(Model.ByMonth.Select(x => x.Revenue)));
+        const monthCounts = @Html.Raw(JsonSerializer.Serialize(Model.ByMonth.Select(x => x.AppointmentCount)));
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Ciro (TL)',
+                        data: monthRev,
+                        yAxisID: 'yRevenue',
+                        backgroundColor: 'rgba(120, 148, 130, 0.55)',
+                        borderColor: '#243D35',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        maxBarThickness: 42
+                    },
+                    {
+                        type: 'line',
+                        label: 'Randevu Adedi',
+                        data: monthCounts,
+                        yAxisID: 'yCount',
+                        borderColor: '#D69B69',
+                        backgroundColor: '#D69B69',
+                        borderWidth: 2.5,
+                        pointRadius: 4,
+                        tension: 0.25
+                    }
+                ]
+            },
+            options: {
+                plugins: { legend: { display: true, position: 'bottom' } },
+                scales: {
+                    yRevenue: { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: 'TL' } },
+                    yCount: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { precision: 0 }, title: { display: true, text: 'Adet' } }
+                }
+            }
+        });
+    </script>
+}
+}

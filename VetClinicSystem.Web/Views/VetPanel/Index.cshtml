@@ -1,0 +1,176 @@
+@model VeterinarianDashboardDto
+@{
+    ViewData["Title"] = "Günlük Özet";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1>@Model.VeterinarianName</h1>
+        <p class="text-muted-vet mb-0">
+            @(string.IsNullOrWhiteSpace(Model.ClinicName) ? "Klinik Çalışma Alanı" : Model.ClinicName)
+            · Bugünkü Mesai: <strong class="tabular-nums" style="color: var(--vet-forest-dark);">@Model.TodayWorkingHoursSummary</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-controller="VetPanel" asp-action="Availability">Müsaitlik &amp; İzin Takvimi</a>
+        <a class="btn btn-primary" asp-controller="Appointments" asp-action="Index">Tüm Randevularım</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div>
+                <div class="helper-text fw-semibold">Bugünkü Hasta Sayısı</div>
+                <div class="kpi-value">@Model.TodayAppointmentCount</div>
+                <div class="kpi-sub">Bugün planlanan randevular</div>
+            </div>
+            <span class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div>
+                <div class="helper-text fw-semibold">Onay Bekleyen Talepler</div>
+                <div class="kpi-value">@Model.PendingAppointmentCount</div>
+                <div class="kpi-sub">Onay veya ret bekleyenler</div>
+            </div>
+            <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vet-surface-mint p-3 px-4 h-100 d-flex flex-column justify-content-center">
+            <div class="helper-text fw-semibold">Sıradaki Planlı Hasta</div>
+            @if (Model.NextAppointment is null)
+            {
+                <div class="fw-semibold mt-1" style="color: var(--vet-forest-dark);">Yaklaşan randevu bulunmuyor</div>
+                <div class="helper-text">Yeni talepler onay kuyruğunda görünür</div>
+            }
+            else
+            {
+                <div class="fw-bold mt-1 tabular-nums" style="color: var(--vet-forest-dark); font-size: 1.05rem;">
+                    @Model.NextAppointment.PetName · @Model.NextAppointment.AppointmentDate.ToString("dd.MM.yyyy") @Model.NextAppointment.StartTime.ToString(@"hh\:mm")
+                </div>
+                <div class="helper-text">@Model.NextAppointment.ServiceName · Sahibi: @Model.NextAppointment.OwnerName</div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.TodayBlockedSlots.Any())
+{
+    <div class="vet-surface p-3 px-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-left: 4px solid var(--vet-sand);">
+        <div class="small">
+            <strong>Bugünkü Özel Kapalı Saat Bloklarınız:</strong>
+            @string.Join(" · ", Model.TodayBlockedSlots.Select(b => $"{b.StartTime:hh\\:mm}–{b.EndTime:hh\\:mm}" + (string.IsNullOrWhiteSpace(b.Reason) ? "" : $" ({b.Reason})")))
+        </div>
+        <a asp-controller="VetPanel" asp-action="Availability" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        @if (Model.PendingAppointments.Any())
+        {
+            <div class="vet-surface p-4 mb-4" style="border-left: 4px solid var(--vet-sand);">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="mb-0">Onay Bekleyen Talepler</h2>
+                    <span class="status-badge status-pending">@Model.PendingAppointments.Count Talep</span>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var p in Model.PendingAppointments)
+                    {
+                        <div class="p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2" style="background-color: #FAFBF9;">
+                            <div>
+                                <div class="fw-semibold" style="color: var(--vet-forest-dark);">@p.PetName (@p.PetSpecies) · @p.ServiceName</div>
+                                <div class="helper-text tabular-nums">@p.AppointmentDate.ToString("dd.MM.yyyy") · @p.StartTime.ToString(@"hh\:mm") – @p.EndTime.ToString(@"hh\:mm") · Sahibi: @p.OwnerName</div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <form asp-controller="Appointments" asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="newStatus" value="@AppointmentStatus.Onaylandi" />
+                                    <input type="hidden" name="returnUrl" value="/VetPanel" />
+                                    <button type="submit" class="btn btn-sm btn-primary">Onayla</button>
+                                </form>
+                                <form asp-controller="Appointments" asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <input type="hidden" name="newStatus" value="@AppointmentStatus.Reddedildi" />
+                                    <input type="hidden" name="returnUrl" value="/VetPanel" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Appointments" asp-action="Details" asp-route-id="@p.Id">Detay</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="vet-surface p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Bugünkü Muayene Zaman Çizelgesi</h2>
+                <span class="helper-text tabular-nums">@DateTime.Today.ToString("dd.MM.yyyy")</span>
+            </div>
+            @if (!Model.TodayAppointments.Any())
+            {
+                <div class="p-4 text-center rounded-3" style="background-color: var(--vet-bg);">
+                    <div class="fw-semibold mb-1" style="color: var(--vet-forest-dark);">Bugün için atanmış aktif muayene yok</div>
+                    <p class="helper-text mb-0">İleri tarihli randevularınızı <em>Randevularım</em> sekmesinden yönetebilirsiniz.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="vet-table">
+                        <thead><tr><th>Saat Aralığı</th><th>Hasta</th><th>İşlem</th><th>Durum</th><th></th></tr></thead>
+                        <tbody>
+                        @foreach (var a in Model.TodayAppointments)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-nowrap">@a.StartTime.ToString(@"hh\:mm") – @a.EndTime.ToString(@"hh\:mm")</td>
+                                <td>
+                                    <a class="fw-semibold text-decoration-none" style="color: var(--vet-forest-dark);" asp-controller="Pets" asp-action="Details" asp-route-id="@a.PetId">@a.PetName</a>
+                                    <div class="helper-text">@a.OwnerName</div>
+                                </td>
+                                <td>@a.ServiceName</td>
+                                <td><partial name="_AppointmentStatusBadge" model="a.Status" /></td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Muayene &amp; Detay</a></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="vet-surface p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Son Muayene Kayıtlarım</h2>
+                <a class="small text-decoration-none fw-semibold" style="color: var(--vet-forest);" asp-controller="Examinations" asp-action="Index">Tümü →</a>
+            </div>
+            @if (!Model.RecentExaminationNotes.Any())
+            {
+                <p class="text-muted-vet mb-0">Henüz girdiğiniz muayene kaydı bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="timeline-list">
+                    @foreach (var n in Model.RecentExaminationNotes)
+                    {
+                        <div class="timeline-item">
+                            <span class="timeline-dot"></span>
+                            <div class="helper-text tabular-nums">@n.AppointmentDate.ToString("dd.MM.yyyy") · @n.ServiceName</div>
+                            <div class="fw-semibold" style="color: var(--vet-forest-dark);">@n.PetName — @n.Diagnosis</div>
+                            <div class="small text-muted-vet mt-1">@n.TreatmentNotes</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

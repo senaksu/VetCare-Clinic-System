@@ -1,0 +1,48 @@
+@model List<ExaminationNoteDto>
+@{
+    ViewData["Title"] = "Muayene Kayıtları";
+}
+<div class="mb-4">
+    <h1>Muayene Kayıtları</h1>
+    <p class="text-muted-vet mb-0">Kronolojik muayene bulguları, teşhisler ve tedavi notları</p>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="vet-surface p-5 text-center">
+        <h3 class="mb-2">Muayene Kaydı Bulunmuyor</h3>
+        <p class="text-muted-vet mb-3">Onaylanmış veya tamamlanmış randevulara hekim tarafından muayene notu girildiğinde burada görünür.</p>
+        <a class="btn btn-outline-primary" asp-controller="Appointments" asp-action="Index">Randevulara Git</a>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var n in Model)
+        {
+            <article class="vet-surface p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3 pb-2 border-bottom">
+                    <div>
+                        <div class="fw-bold" style="color: var(--vet-forest); font-size: 1.05rem;">@n.PetName · @n.ServiceName</div>
+                        <div class="helper-text">@n.AppointmentDate.ToString("dd.MM.yyyy") · @n.VeterinarianName · Sahibi: @n.OwnerName</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Details" asp-route-id="@n.AppointmentId">Randevu Detayı</a>
+                        @if (User.IsInRole(UserRoles.Veteriner))
+                        {
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Save" asp-route-appointmentId="@n.AppointmentId">Düzenle</a>
+                        }
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <span class="helper-text d-block">Teşhis / Bulgu</span>
+                    <strong style="color: var(--vet-forest);">@n.Diagnosis</strong>
+                </div>
+                <div>
+                    <span class="helper-text d-block">Tedavi ve Hekim Notları</span>
+                    <p class="mb-0" style="white-space: pre-line;">@n.TreatmentNotes</p>
+                </div>
+            </article>
+        }
+    </div>
+}

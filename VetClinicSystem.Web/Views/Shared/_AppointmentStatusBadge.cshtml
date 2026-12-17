@@ -1,0 +1,13 @@
+@model AppointmentStatus
+@{
+    var (cls, text) = Model switch
+    {
+        AppointmentStatus.Onaylandi => ("status-approved", "Onaylandı"),
+        AppointmentStatus.Bekliyor => ("status-pending", "Bekliyor"),
+        AppointmentStatus.Reddedildi => ("status-rejected", "Reddedildi"),
+        AppointmentStatus.Tamamlandi => ("status-completed", "Tamamlandı"),
+        AppointmentStatus.IptalEdildi => ("status-cancelled", "İptal Edildi"),
+        _ => ("status-cancelled", Model.ToString())
+    };
+}
+<span class="status-badge @cls">@text</span>

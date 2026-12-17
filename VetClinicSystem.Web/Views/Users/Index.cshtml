@@ -1,0 +1,47 @@
+@model List<UserSummaryDto>
+@{
+    ViewData["Title"] = "Kullanıcılar ve Roller";
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+<div class="mb-4">
+    <h1>Kullanıcılar ve Roller</h1>
+    <p class="text-muted-vet mb-0">Sistem kullanıcıları, kayıtlı hayvan sayıları ve rol atamaları</p>
+</div>
+
+<div class="vet-surface p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="vet-table">
+            <thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Mevcut Rol</th><th>Hayvan Sayısı</th><th>Rol Güncelle</th></tr></thead>
+            <tbody>
+            @foreach (var u in Model)
+            {
+                var isSelf = string.Equals(u.Id, currentUserId, StringComparison.Ordinal);
+                <tr>
+                    <td class="fw-semibold">@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td><span class="status-badge status-completed">@string.Join(", ", u.Roles)</span></td>
+                    <td>@u.PetCount</td>
+                    <td>
+                        @if (isSelf)
+                        {
+                            <span class="status-badge status-approved">Aktif Yönetici (Korumalı)</span>
+                        }
+                        else
+                        {
+                            <form asp-action="UpdateRole" method="post" class="d-flex gap-2 align-items-center">
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <select name="newRole" class="form-select form-select-sm w-auto">
+                                    <option value="@UserRoles.Admin" selected="@u.Roles.Contains(UserRoles.Admin)">Admin</option>
+                                    <option value="@UserRoles.Veteriner" selected="@u.Roles.Contains(UserRoles.Veteriner)">Veteriner</option>
+                                    <option value="@UserRoles.Uye" selected="@u.Roles.Contains(UserRoles.Uye)">Uye</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Güncelle</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
